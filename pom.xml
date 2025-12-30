@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <groupId>cc.eguid.tools</groupId>
+    <artifactId>mergePdf</artifactId>
+    <version>1.0</version>
+    <packaging>jar</packaging>
+    <description>PDF合并转换工具，支持多个pdf合并成一个pdf并支持导出为长图片</description>
+
+    <developers>
+        <developer>
+            <id>1</id>
+            <name>eguid</name>
+            <email>eguid@qq.com</email>
+        </developer>
+    </developers>
+    <organization>
+        <name>eguid</name>
+        <url>https://blog.eguid.cc</url>
+    </organization>
+
+    <properties>
+        <maven.compiler.source>1.8</maven.compiler.source>
+        <maven.compiler.target>1.8</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+            <groupId>com.formdev</groupId>
+            <artifactId>flatlaf</artifactId>
+            <version>3.4.1</version>
+        </dependency>
+
+        <dependency>
+            <groupId>com.squareup.okhttp3</groupId>
+            <artifactId>okhttp</artifactId>
+            <version>4.12.0</version>
+        </dependency>
+        <dependency>
+            <groupId>com.fasterxml.jackson.core</groupId>
+            <artifactId>jackson-databind</artifactId>
+            <version>2.17.0</version>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+        <dependency>
+            <groupId>org.apache.pdfbox</groupId>
+            <artifactId>pdfbox-tools</artifactId>
+            <version>3.0.2</version>
+        </dependency>
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- 复制依赖到lib目录 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-dependency-plugin</artifactId>
+                <version>3.1.2</version>
+
+                <executions>
+                    <execution>
+                        <id>copy-dependencies</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>copy-dependencies</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.build.directory}/lib</outputDirectory>
+                            <overWriteReleases>false</overWriteReleases>
+                            <overWriteSnapshots>false</overWriteSnapshots>
+                            <overWriteIfNewer>true</overWriteIfNewer>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 创建包含所有依赖的fat jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>cc.eguid.tools.App</mainClass>
+                        </manifest>
+                    </archive>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                    <appendAssemblyId>false</appendAssemblyId>
+                    <finalName>${project.build.finalName}-fat</finalName>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <!-- 不需要每次都生成，需要的时候再用，用于执行jlink命令生成裁剪的JRE -->
+<!--            <plugin>-->
+<!--                <groupId>org.apache.maven.plugins</groupId>-->
+<!--                <artifactId>maven-antrun-plugin</artifactId>-->
+<!--                <version>3.1.0</version>-->
+<!--                <executions>-->
+<!--                    <execution>-->
+<!--                        <id>create-custom-jre</id>-->
+<!--                        <phase>prepare-package</phase> &lt;!&ndash; 在打包阶段之前执行 &ndash;&gt;-->
+<!--                        <goals>-->
+<!--                            <goal>run</goal>-->
+<!--                        </goals>-->
+<!--                        <configuration>-->
+<!--                            <target>-->
+<!--                                <echo>使用 jlink 创建裁剪后的 JRE...</echo>-->
+<!--                                <exec executable="${java.home}/bin/jlink" failonerror="true">-->
+<!--                                    <arg value="&#45;&#45;module-path" />-->
+<!--                                    <arg value="${java.home}/jmods" />-->
+<!--                                    <arg value="&#45;&#45;add-modules" />-->
+<!--                                    &lt;!&ndash; 【核心】根据你的应用调整模块列表 &ndash;&gt;-->
+<!--                                    <arg value="java.base,java.desktop,java.logging" />-->
+<!--                                    <arg value="&#45;&#45;output" />-->
+<!--                                    <arg value="${project.build.directory}/jre" />-->
+<!--                                    <arg value="&#45;&#45;strip-debug" />-->
+<!--                                    <arg value="&#45;&#45;no-header-files" />-->
+<!--                                    <arg value="&#45;&#45;no-man-pages" />-->
+<!--                                    <arg value="&#45;&#45;compress=2" />-->
+<!--                                </exec>-->
+<!--                                <echo>裁剪后的 JRE 已生成到：${project.build.directory}/jre</echo>-->
+<!--                            </target>-->
+<!--                        </configuration>-->
+<!--                    </execution>-->
+<!--                </executions>-->
+<!--            </plugin>-->
+
+            <!-- 创建包含所有依赖的fat jar -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-assembly-plugin</artifactId>
+                <version>3.3.0</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <mainClass>cc.eguid.tools.App</mainClass>
+                        </manifest>
+                    </archive>
+                    <descriptorRefs>
+                        <descriptorRef>jar-with-dependencies</descriptorRef>
+                    </descriptorRefs>
+                    <appendAssemblyId>false</appendAssemblyId>
+                    <finalName>${project.build.finalName}-fat</finalName>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>make-assembly</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>single</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+
+            <plugin>
+                <groupId>com.akathist.maven.plugins.launch4j</groupId>
+                <artifactId>launch4j-maven-plugin</artifactId>
+                <version>2.5.3</version>
+                <executions>
+                    <execution>
+                        <id>l4j-clui</id>
+                        <phase>package</phase>
+                        <goals>
+                            <goal>launch4j</goal>
+                        </goals>
+                        <configuration>
+                            <headerType>gui</headerType>
+                            <jar>target/${project.build.finalName}-fat.jar</jar>
+                            <outfile>target/${project.build.finalName}.exe</outfile>
+                            <errTitle>${project.name}</errTitle>
+                            <classPath>
+                                <mainClass>cc.eguid.tools.App</mainClass>
+                            </classPath>
+
+                            <icon>src/main/resources/logo.ico</icon>
+                            <jre>
+                                <minVersion>1.8</minVersion>
+                                <initialHeapSize>128</initialHeapSize>
+                                <path>./jre;%JAVA_HOME%;%PATH%</path>
+                                <maxHeapSize>1024</maxHeapSize>
+                            </jre>
+                            <versionInfo>
+                                <fileVersion>1.0.0.0</fileVersion>
+                                <txtFileVersion>${project.version}</txtFileVersion>
+                                <fileDescription>${project.description}</fileDescription>
+                                <copyright>${project.organization.name}</copyright>
+                                <productVersion>1.0.0.0</productVersion>
+                                <txtProductVersion>${project.version}</txtProductVersion>
+                                <productName>${project.name}</productName>
+                                <companyName>${project.organization.name}</companyName>
+                                <internalName>${project.name}</internalName>
+                                <originalFilename>${project.name}.exe</originalFilename>
+                            </versionInfo>
+                            <messages>
+                                <startupErr>running error: Not found Java Runtime Environment.</startupErr>
+                                <bundledJreErr>JRE error: This application requires a Java Runtime Environment.</bundledJreErr>
+                                <jreVersionErr>Java version error: Need Java 1.8 or later.</jreVersionErr>
+                                <launcherErr>launcher Error!</launcherErr>
+                            </messages>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+        <resources>
+            <resource>
+                <directory>src/main/resources</directory>
+                <includes>
+                    <include>**/*.zip</include>
+                    <include>**/*.ico</include>
+                    <include>**/*.bmp</include>
+                    <include>**/*.png</include>
+                    <include>**/*.jpg</include>
+                    <include>**/*.properties</include>
+                </includes>
+            </resource>
+        </resources>
+    </build>
+</project>
