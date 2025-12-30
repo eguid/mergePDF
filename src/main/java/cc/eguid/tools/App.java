@@ -25,7 +25,7 @@ public class App {
         String logFile = config.getString(ConfigKeys.LOG_FILE);
         AppLogger.init(logFile,logLevel);
         AppLogger.info("======= Copyright 2025 eguid. All Rights Reserved. =======");
-        AppLogger.info("======= 项目发布和下载地址：https://gitee.com/eguid/mergePDFconfig.properties =======");
+        AppLogger.info("======= 项目发布和下载地址：https://gitee.com/eguid/merge-pdf =======");
         AppLogger.info("======= 关注微信公众号：eguid =======");
 
         String appName=config.getString(ConfigKeys.APP_NAME);
