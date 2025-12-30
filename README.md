@@ -1,7 +1,7 @@
 # mergePDF
 
 #### 介绍
-免费的pdf合并工具和pdf转换图片工具
+免费的pdf合并工具和pdf转换图片工具。支持将多个pdf转换为一个pdf，以及将pdf转换为图片，多个pdf转换为一张长图片。
 
 #### 软件架构
 采用apache-pdfbox库完成主要的pdf合并和图片转换功能
